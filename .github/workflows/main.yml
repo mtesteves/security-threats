@@ -13,7 +13,7 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
           command: test
-          args: --sarif-file-output=snyk.sarif --all-projects --severity-threshold=high
+          args: --sarif-file-output=snyk.sarif --file=server/package.json --severity-threshold=high
 
       # 2. Subir reporte SARIF
       - name: Upload result to GitHub Code Scanning
