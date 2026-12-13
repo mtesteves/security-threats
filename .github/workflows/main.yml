@@ -5,15 +5,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@master
+      
+      # 1. Escaneo de Snyk
       - name: Run Snyk to check for vulnerabilities
         uses: snyk/actions/node@master
-        continue-on-error: true # To make sure that SARIF upload gets called
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
           command: test
-          args: --sarif-file-output=snyk.sarif --all-projects
+          args: --sarif-file-output=snyk.sarif --all-projects --severity-threshold=high
+
+      # 2. Subir reporte SARIF
       - name: Upload result to GitHub Code Scanning
         uses: github/codeql-action/upload-sarif@v2
+        if: always() 
         with:
           sarif_file: snyk.sarif
+          
+      # 3. Archivar en ZIP si es seguro
+      - name: Archive code if secure
+        if: success()
+        uses: TheDoctor0/zip-release@0.7.1
+        with:
+          type: 'zip'
+          filename: 'codigo-seguro.zip'
+          exclusions: '*.git* .github/* node_modules/*'
+          
+      # 4. Subir el ZIP a GitHub
+      - name: Upload ZIP artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codigo-seguro
+          path: codigo-seguro.zip
