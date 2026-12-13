@@ -17,7 +17,7 @@ jobs:
 
       # 2. Subir reporte SARIF
       - name: Upload result to GitHub Code Scanning
-        uses: github/codeql-action/upload-sarif@v2
+        uses: github/codeql-action/upload-sarif@v3
         if: always() 
         with:
           sarif_file: snyk.sarif
