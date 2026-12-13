@@ -6,7 +6,13 @@ jobs:
     steps:
       - uses: actions/checkout@master
       
-      # 1. Escaneo de Snyk
+      # 1. Instalar dependencias del servidor antes de escanear
+      - name: Install server dependencies
+        run: |
+          cd server
+          npm install --ignore-scripts
+          
+      # 2. Escaneo de Snyk (solo el servidor)
       - name: Run Snyk to check for vulnerabilities
         uses: snyk/actions/node@master
         env:
@@ -15,14 +21,14 @@ jobs:
           command: test
           args: --sarif-file-output=snyk.sarif --file=server/package.json --severity-threshold=high
 
-      # 2. Subir reporte SARIF
+      # 3. Subir reporte SARIF
       - name: Upload result to GitHub Code Scanning
         uses: github/codeql-action/upload-sarif@v3
         if: always() 
         with:
           sarif_file: snyk.sarif
           
-      # 3. Archivar en ZIP si es seguro
+      # 4. Archivar en ZIP si es seguro
       - name: Archive code if secure
         if: success()
         uses: TheDoctor0/zip-release@0.7.1
@@ -31,7 +37,7 @@ jobs:
           filename: 'codigo-seguro.zip'
           exclusions: '*.git* .github/* node_modules/*'
           
-      # 4. Subir el ZIP a GitHub
+      # 5. Subir el ZIP a GitHub
       - name: Upload ZIP artifact
         if: success()
         uses: actions/upload-artifact@v4
